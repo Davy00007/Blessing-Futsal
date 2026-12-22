@@ -45,7 +45,17 @@ function cellState(date,court,h){
 const total=b=>b.dur*(b.harga??S.profile.harga);
 const payTag=b=>b.status==='Batal'?'Batal':b.bayar>=total(b)?'Lunas':b.bayar>0?'DP':'Belum';
 const payLbl={Belum:'Belum Bayar',DP:'DP',Lunas:'Lunas',Batal:'Dibatalkan'};
-const getBukti=b=>(b&&b.klaim&&b.klaim.bukti)||(b&&b.klaim&&b.klaim.buktiTransfer)||(b&&b.bukti)||'';
+
+/* Helper fleksibel untuk membaca & menormalisasi bukti transfer */
+const getBukti=b=>{
+  const v=(b&&b.klaim&&b.klaim.bukti)||(b&&b.klaim&&b.klaim.buktiTransfer)||(b&&b.bukti)||'';
+  if(typeof v!=='string'||!v.trim())return '';
+  const s=v.trim();
+  if(s.startsWith('data:image/')||s.startsWith('http://')||s.startsWith('https://')||s.startsWith('/'))return s;
+  // Jika tersimpan sebagai base64 mentah tanpa prefix
+  const mime=s.startsWith('iVBOR')?'image/png':'image/jpeg';
+  return `data:${mime};base64,${s}`;
+};
 
 /* ===== Navigasi ===== */
 function go(p,pre){S.page=p;S.pre=pre||{};render();scrollTo(0,0);if(S.token&&(p==='riwayat'||p==='admin'))loadBookings().then(render)}
@@ -326,13 +336,13 @@ function lihatBukti(id){
   const b=S.bookings.find(x=>x.id===id);
   const src=getBukti(b);
   if(!b||!src){
-    alert('Bukti transfer belum tersedia.');
+    alert('Bukti transfer belum tersedia atau format gambar tidak terbaca.');
     return;
   }
   openM(`<h3>Bukti Transfer ${b.id}</h3>
   <p class="muted">${esc(b.nama)} | Konfirmasi ${rp(b.klaim?b.klaim.nominal:0)}${b.klaim&&b.klaim.pengirim?' dari '+esc(b.klaim.pengirim):''}</p>
   <div style="margin:12px 0;text-align:center">
-    <img src="${src}" style="max-width:100%;max-height:70vh;border-radius:8px;border:1px solid var(--b)">
+    <img src="${src}" onerror="this.outerHTML='<div class=\\'msg er\\'>Gambar bukti tidak dapat dimuat. Pastikan backend mengembalikan data base64/URL gambar yang valid.</div>'" style="max-width:100%;max-height:70vh;border-radius:8px;border:1px solid var(--b)">
   </div>
   <div class="row"><button onclick="payForm('${b.id}')">Catat Bayar</button><button class="s" onclick="closeM()">Tutup</button></div>`);
 }
@@ -354,7 +364,7 @@ function aItems(l){
 function payForm(id){
   const b=S.bookings.find(x=>x.id===id);
   const src=getBukti(b);
-  const imgBukti=src?`<div style="margin:10px 0"><div class="muted" style="margin-bottom:4px">Bukti transfer dari pelanggan:</div><img src="${src}" style="max-width:100%;max-height:220px;border-radius:8px;border:1px solid var(--b)"></div>`:'';
+  const imgBukti=src?`<div style="margin:10px 0"><div class="muted" style="margin-bottom:4px">Bukti transfer dari pelanggan:</div><img src="${src}" onerror="this.outerHTML='<div class=\\'msg er\\'>Gambar bukti tidak dapat dimuat.</div>'" style="max-width:100%;max-height:220px;border-radius:8px;border:1px solid var(--b)"></div>`:'';
   openM(`<h3>Catat Pembayaran ${b.id}</h3><p class="muted">Total ${rp(total(b))}, sudah dibayar ${rp(b.bayar)}</p>${imgBukti}
   <label>Jenis</label><select id="pj"><option value="dp">Uang muka (DP)</option><option value="lunas">Pelunasan</option></select>
   <label>Nominal (Rp)</label><input id="pn" type="number" min="0" value="${b.klaim?b.klaim.nominal:Math.max(0,total(b)-b.bayar)}">
