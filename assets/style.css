@@ -47,76 +47,78 @@ nav { display: none !important; }
 
 .wrap { max-width: 1160px; margin: 0 auto; padding: 20px; }
 
-/* ===== Hero Split ===== */
-.hero-split {
-  display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  gap: 32px;
-  align-items: center;
-  background: #fff;
-  border: 1px solid var(--b);
-  border-radius: 20px;
-  padding: 28px;
-  margin-bottom: 32px;
+/* ===== Hero Banner Full Width ===== */
+.hero-banner {
+  background-size: cover;
+  background-position: center;
+  border-radius: 18px;
+  overflow: hidden;
+  margin: 4px 0 24px;
 }
+.hero-overlay {
+  background: linear-gradient(135deg, rgba(6, 40, 21, 0.90), rgba(11, 91, 48, 0.70));
+  padding: 34px 28px;
+  color: #fff;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  color: #1c2a22;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  margin-bottom: 16px;
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #2ecc71; }
+.big {
+  font-size: clamp(32px, 6.2vw, 62px);
+  font-weight: 800;
+  letter-spacing: -2.2px;
+  line-height: 1.02;
+  margin-bottom: 14px;
+  color: #fff;
+}
+.ul {
+  color: #a3e635;
+  background: linear-gradient(transparent 86%, #a3e635 86%);
+  display: inline;
+}
+.sub {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: clamp(14.5px, 2.2vw, 18px);
+  max-width: 740px;
+  line-height: 1.55;
+  margin-bottom: 18px;
+  font-weight: 400;
+}
+.feats {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #fff;
+}
+.feats span:not(:last-child)::after {
+  content: "•";
+  margin-left: 18px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* ===== Section Grid Lapangan (3 Kolom) ===== */
 .eyebrow {
   font-size: 11.5px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 1.4px;
   color: var(--g);
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
-.hero-title {
-  font-size: clamp(30px, 4.5vw, 48px);
-  font-weight: 800;
-  letter-spacing: -1.5px;
-  line-height: 1.06;
-  margin-bottom: 14px;
-  color: var(--t);
-}
-.hero-desc {
-  color: var(--m);
-  font-size: 15.5px;
-  line-height: 1.6;
-  margin-bottom: 22px;
-  max-width: 480px;
-}
-.hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
-.hero-meta {
-  display: flex;
-  gap: 20px;
-  flex-wrap: wrap;
-  padding-top: 18px;
-  border-top: 1px solid var(--b);
-  font-size: 13.5px;
-  color: var(--m);
-}
-.hero-meta b { color: var(--t); }
-.hero-media {
-  border-radius: 14px;
-  overflow: hidden;
-  aspect-ratio: 4 / 3;
-  background: #eef2ef;
-}
-.hero-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-/* ===== Section Grid Lapangan (3 Kolom) ===== */
-.sec { margin-bottom: 32px; }
-.sec-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-.sec-head h2 { margin-bottom: 2px; font-size: 22px; letter-spacing: -0.6px; }
-.sec-link { font-size: 13.5px; font-weight: 700; color: var(--g); cursor: pointer; white-space: nowrap; }
+.sec { margin-bottom: 24px; }
 .court-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -178,9 +180,9 @@ nav { display: none !important; }
 .avail-strip {
   background: var(--dark);
   color: #fff;
-  border-radius: 20px;
-  padding: 26px 28px;
-  margin-bottom: 32px;
+  border-radius: 18px;
+  padding: 24px 26px;
+  margin-bottom: 24px;
 }
 .avail-head {
   display: flex;
@@ -188,7 +190,7 @@ nav { display: none !important; }
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 .avail-head h3 { font-size: 20px; font-weight: 800; margin: 0; }
 .avail-head button { background: #a3e635; color: #0b1611; }
@@ -206,7 +208,7 @@ nav { display: none !important; }
   display: flex;
   gap: 16px;
   flex-wrap: wrap;
-  margin-top: 18px;
+  margin-top: 16px;
   padding-top: 14px;
   border-top: 1px solid rgba(255,255,255,0.12);
   font-size: 12px;
@@ -330,7 +332,6 @@ th { background: #f2f5f3; font-weight: 700; }
 
 /* Responsif */
 @media (max-width: 900px) {
-  .hero-split { grid-template-columns: 1fr; padding: 20px; gap: 20px; }
   .court-grid, .info-grid { grid-template-columns: 1fr; }
   .stat-grid { grid-template-columns: repeat(2, 1fr); }
   .avail-row { grid-template-columns: 1fr; gap: 6px; }
@@ -341,6 +342,7 @@ th { background: #f2f5f3; font-weight: 700; }
   .tn { order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; }
   .tn::-webkit-scrollbar { display: none; }
   .tn a { white-space: nowrap; flex: none; }
+  .hero-overlay { padding: 24px 18px; }
   .avail-strip { padding: 20px 16px; }
 }
 @media print {
