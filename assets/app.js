@@ -183,7 +183,6 @@ async function doBook(){
 setInterval(est,500);
 
 /* ===== Pesanan & Pembayaran Pelanggan ===== */
-/* ===== Pesanan & Pembayaran Pelanggan ===== */
 function riwayat(){
   if(!S.user)return loginForm();
   const l=S.bookings.slice().sort((a,b)=>b.date.localeCompare(a.date));
@@ -195,10 +194,10 @@ function riwayat(){
     return `<div class="item"><div class="top"><div><b>${b.id}</b><div class="muted">${fmtD(b.date)}<br>Lap ${b.court}, ${hh(b.start)} - ${hh(b.start+b.dur)} (${b.dur} jam)</div></div><span class="tag t-${menunggu?'DP':t}">${menunggu?'Menunggu Verifikasi':payLbl[t]}</span></div>
     <p style="margin-top:6px;font-size:14px">Total ${rp(total(b))} | Dibayar ${rp(b.bayar)}</p>
     <div class="row" style="margin-top:8px;align-items:center">
-      ${b.status==='Batal'||b.bayar>=total(b)?'':menunggu
+      ${menunggu
         ?`<span class="muted">Konfirmasi ${rp(b.klaim.nominal)} terkirim, menunggu verifikasi admin.</span>`
-        :`<button class="sm" onclick="payC('${b.id}')">${labelBtn}</button>`}
-      ${b.bayar>0?`<button class="sm s" onclick="kwitansi('${b.id}')">Lihat Kwitansi</button>`:''}
+        :`${b.status==='Batal'||b.bayar>=total(b)?'':`<button class="sm" onclick="payC('${b.id}')">${labelBtn}</button>`}
+          ${b.bayar>0?`<button class="sm s" onclick="kwitansi('${b.id}')">Lihat Kwitansi</button>`:''}`}
     </div></div>`;
   }).join(''):'<div class="card muted">Belum ada pesanan.</div>');
 }
