@@ -1,4 +1,4 @@
-/* ===== Frontend Blessing Futsal (Sporty Editorial Layout) ===== */
+/* ===== Frontend Blessing Futsal (Hybrid Hero Banner + 3-Col Grid) ===== */
 const HOURS=[...Array(15)].map((_,i)=>8+i); // 08:00 - 22:00
 const COURTS=[1,2,3];
 const $=id=>document.getElementById(id);
@@ -67,39 +67,21 @@ function logout(){S.token=null;S.user=null;S.admin=false;S.bookings=[];save();go
 function openM(h){$('mbody').innerHTML=h;$('modal').style.display='flex'}
 function closeM(){$('modal').style.display='none'}
 
-/* ===== Beranda (Split Hero + 3-Col Grid + Availability Strip) ===== */
+/* ===== Beranda (Full Hero Banner + 3-Col Grid + Availability Strip) ===== */
 function home(){
   const p=S.profile,t=today(),nowH=new Date().getHours();
   const free=c=>HOURS.filter(h=>h>nowH&&cellState(t,c,h)==='free').length;
   return `
-  <section class="hero-split">
-    <div class="hero-text">
-      <div class="eyebrow">${esc(p.nama)} &mdash; Purwakarta</div>
-      <h1 class="hero-title">Main futsal tanpa antre chat.</h1>
-      <p class="hero-desc">Cek jadwal kosong secara langsung, pilih lapangan favorit, lalu konfirmasi booking dalam hitungan detik.</p>
-      <div class="hero-actions">
-        <button onclick="go('booking')">Booking Sekarang</button>
-        <button class="s" onclick="go('jadwal')">Lihat Jadwal</button>
-      </div>
-      <div class="hero-meta">
-        <span><b>${COURTS.length}</b> Lapangan</span>
-        <span><b>${rp(p.harga)}</b> / jam</span>
-        <span><b>${esc(p.buka)}</b></span>
-      </div>
+  <div class="hero-banner" style="background-image:url('assets/tampak-depan.jpeg')">
+    <div class="hero-overlay">
+      <div class="chip"><span class="dot"></span>${COURTS.length} LAPANGAN TERDAFTAR</div>
+      <h1 class="big">MAIN FUTSAL <span class="ul">GAK PAKE RIBET.</span></h1>
+      <p class="sub">Pilih jam, kirim booking, langsung main tanpa antre chat WhatsApp. Cek jadwal kosong ${esc(p.nama)} hari ini.</p>
+      <div class="feats"><span>Jadwal terkini</span><span>Harga transparan</span><span>Dikonfirmasi admin</span></div>
     </div>
-    <div class="hero-media">
-      <img src="assets/tampak-depan.jpeg" alt="Tampak Depan ${esc(p.nama)}">
-    </div>
-  </section>
+  </div>
 
   <section class="sec">
-    <div class="sec-head">
-      <div>
-        <h2>Pilih Lapangan</h2>
-        <p class="muted">Klik kartu lapangan untuk langsung memilih jadwal main hari ini.</p>
-      </div>
-      <a class="sec-link" onclick="go('jadwal')">Semua jadwal &rarr;</a>
-    </div>
     <div class="court-grid">
       ${COURTS.map(c=>{const f=free(c);return `
       <article class="court-card" onclick="go('booking',{date:'${t}',court:${c}})">
@@ -321,14 +303,13 @@ function kwitansi(id){
   <div class="row" style="margin-top:12px"><button onclick="print()">Cetak</button><button class="s" onclick="closeM()">Tutup</button></div>`);
 }
 
-/* ===== Admin ===== */
+/* ===== Admin (Tanpa Judul "Dashboard Admin") ===== */
 function admin(){
   if(!S.admin){S.role='admin';S.authMode='login';return loginForm()}
   const T=[['booking','Data Booking'],['jadwal','Jadwal Lapangan'],['profil','Profil']];
   const t=today(),ak=S.bookings.filter(b=>b.status!=='Batal'),rev=ak.reduce((x,b)=>x+b.bayar,0);
   const st=[['Booking hari ini',ak.filter(b=>b.date===t).length],['Belum lunas',ak.filter(b=>b.bayar<total(b)).length],['Menunggu verifikasi',ak.filter(b=>b.klaim&&b.bayar<total(b)).length],['Pemasukan tercatat',rp(rev)]];
-  return `<div style="margin:12px 0 16px"><div class="eyebrow">Panel Pengelola</div><h1 class="hero-title" style="font-size:clamp(26px,4vw,36px)">Dashboard Admin</h1></div>
-  <div class="stat-grid">${st.map(x=>`<div class="card" style="margin:0"><div class="muted">${x[0]}</div><div class="stat-val">${x[1]}</div></div>`).join('')}</div>
+  return `<div class="stat-grid" style="margin-top:6px">${st.map(x=>`<div class="card" style="margin:0"><div class="muted">${x[0]}</div><div class="stat-val">${x[1]}</div></div>`).join('')}</div>
   <div class="tabs">${T.map(t=>`<button class="${S.adminTab===t[0]?'on':''}" onclick="S.adminTab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>`+({booking:aBooking,jadwal:aJadwal,profil:aProfil})[S.adminTab]();
 }
 function aBooking(){
