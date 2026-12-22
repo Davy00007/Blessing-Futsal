@@ -45,6 +45,7 @@ function cellState(date,court,h){
 const total=b=>b.dur*(b.harga??S.profile.harga);
 const payTag=b=>b.status==='Batal'?'Batal':b.bayar>=total(b)?'Lunas':b.bayar>0?'DP':'Belum';
 const payLbl={Belum:'Belum Bayar',DP:'DP',Lunas:'Lunas',Batal:'Dibatalkan'};
+const getBukti=b=>(b&&b.klaim&&b.klaim.bukti)||(b&&b.klaim&&b.klaim.buktiTransfer)||(b&&b.bukti)||'';
 
 /* ===== Navigasi ===== */
 function go(p,pre){S.page=p;S.pre=pre||{};render();scrollTo(0,0);if(S.token&&(p==='riwayat'||p==='admin'))loadBookings().then(render)}
@@ -56,8 +57,9 @@ function render(){
     ?'<span class="lnk">'+esc(S.user.nama)+'</span><a onclick="logout()">KELUAR</a>'
     :'<a onclick="S.authMode=\'login\';S.role=\'pelanggan\';go(\'auth\')">MASUK</a><button class="sm" onclick="S.authMode=\'daftar\';go(\'auth\')">DAFTAR</button>';
   const items=S.admin
-    ?[['admin','Dashboard Admin']]
+    ?[]
     :[['home','Beranda'],['jadwal','Jadwal'],['booking','Booking'],['riwayat','Pesanan']];
+  $('tnav').style.display=S.admin?'none':'';
   $('tnav').innerHTML=items.map(i=>`<a class="${S.page===i[0]?'on':''}" onclick="go('${i[0]}')">${i[1]==='Jadwal'?'Cari Lapangan':i[1]==='Pesanan'?'Pesanan Saya':i[1]}</a>`).join('');
   $('nav').innerHTML=items.map(i=>`<a class="${S.page===i[0]?'on':''}" onclick="go('${i[0]}')">${i[1]}</a>`).join('');
   $('app').innerHTML=({home,profil,jadwal,booking,riwayat,admin,auth:loginForm})[S.page]();
@@ -322,21 +324,22 @@ function aBooking(){
 function aList(){const q=S.q.toLowerCase();$('alist').innerHTML=aItems(S.bookings.filter(b=>!q||(b.nama+b.id+b.wa+b.date).toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date)||a.start-b.start))}
 function lihatBukti(id){
   const b=S.bookings.find(x=>x.id===id);
-  if(!b||!b.klaim||!b.klaim.bukti){
+  const src=getBukti(b);
+  if(!b||!src){
     alert('Bukti transfer belum tersedia.');
     return;
   }
   openM(`<h3>Bukti Transfer ${b.id}</h3>
-  <p class="muted">${esc(b.nama)} | Konfirmasi ${rp(b.klaim.nominal)}${b.klaim.pengirim?' dari '+esc(b.klaim.pengirim):''}</p>
+  <p class="muted">${esc(b.nama)} | Konfirmasi ${rp(b.klaim?b.klaim.nominal:0)}${b.klaim&&b.klaim.pengirim?' dari '+esc(b.klaim.pengirim):''}</p>
   <div style="margin:12px 0;text-align:center">
-    <img src="${b.klaim.bukti}" style="max-width:100%;max-height:70vh;border-radius:8px;border:1px solid var(--b)">
+    <img src="${src}" style="max-width:100%;max-height:70vh;border-radius:8px;border:1px solid var(--b)">
   </div>
   <div class="row"><button onclick="payForm('${b.id}')">Catat Bayar</button><button class="s" onclick="closeM()">Tutup</button></div>`);
 }
 function aItems(l){
   return l.length?l.map(b=>{
     const t=payTag(b);
-    const adaBukti=b.klaim&&b.klaim.bukti;
+    const adaBukti=!!getBukti(b);
     return `<div class="item"><div class="top"><div><b>${esc(b.nama)}</b> <span class="muted">${b.id}</span><div class="muted">WA ${esc(b.wa)}<br>${fmtD(b.date)}<br>Lap ${b.court}, ${hh(b.start)} - ${hh(b.start+b.dur)}</div></div><span class="tag t-${t}">${payLbl[t]}</span></div>
     <p style="margin-top:8px;font-size:14px">Total ${rp(total(b))} &middot; Dibayar ${rp(b.bayar)} ${b.klaim&&b.bayar<total(b)?`<span class="tag t-DP">Konfirmasi ${rp(b.klaim.nominal)}${b.klaim.pengirim?' dari '+esc(b.klaim.pengirim):''}</span>`:''}</p>
     ${b.status==='Batal'?'':`<div class="row" style="margin-top:10px">
@@ -350,7 +353,8 @@ function aItems(l){
 }
 function payForm(id){
   const b=S.bookings.find(x=>x.id===id);
-  const imgBukti=b.klaim&&b.klaim.bukti?`<div style="margin:10px 0"><div class="muted" style="margin-bottom:4px">Bukti transfer dari pelanggan:</div><img src="${b.klaim.bukti}" style="max-width:100%;max-height:220px;border-radius:8px;border:1px solid var(--b)"></div>`:'';
+  const src=getBukti(b);
+  const imgBukti=src?`<div style="margin:10px 0"><div class="muted" style="margin-bottom:4px">Bukti transfer dari pelanggan:</div><img src="${src}" style="max-width:100%;max-height:220px;border-radius:8px;border:1px solid var(--b)"></div>`:'';
   openM(`<h3>Catat Pembayaran ${b.id}</h3><p class="muted">Total ${rp(total(b))}, sudah dibayar ${rp(b.bayar)}</p>${imgBukti}
   <label>Jenis</label><select id="pj"><option value="dp">Uang muka (DP)</option><option value="lunas">Pelunasan</option></select>
   <label>Nominal (Rp)</label><input id="pn" type="number" min="0" value="${b.klaim?b.klaim.nominal:Math.max(0,total(b)-b.bayar)}">
