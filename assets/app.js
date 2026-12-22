@@ -1,7 +1,5 @@
-/* ===== Frontend Blessing Futsal =====
-   Semua data (booking, akun, jadwal, profil) disimpan di database lewat endpoint /api (folder api/).
-   Browser hanya menyimpan token login. */
-const HOURS=[...Array(15)].map((_,i)=>8+i); // 08:00 - 22:00 (jam mulai)
+/* ===== Frontend Blessing Futsal (Sporty Editorial Layout) ===== */
+const HOURS=[...Array(15)].map((_,i)=>8+i); // 08:00 - 22:00
 const COURTS=[1,2,3];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -19,7 +17,7 @@ let S={
 };
 const save=()=>sv('bf_session',{token:S.token,role:S.admin?'admin':S.user?'pelanggan':null,user:S.user});
 
-/* ===== Komunikasi dengan backend ===== */
+/* ===== Komunikasi Backend ===== */
 async function api(path,opt={}){
   const h={'Content-Type':'application/json'};if(S.token)h.Authorization='Bearer '+S.token;
   let r;try{r=await fetch('/api/'+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined})}
@@ -38,7 +36,7 @@ function need(){
 }
 const lbl=s=>s==='free'?'Kosong':s==='full'?'Terisi':s==='ld'?'...':'Tutup';
 
-/* ===== Logika inti ===== */
+/* ===== Logika Inti ===== */
 function cellState(date,court,h){
   const a=S.av[date];if(!a)return 'ld';
   const x=a.find(v=>v.court===court&&v.hour===h);
@@ -69,57 +67,111 @@ function logout(){S.token=null;S.user=null;S.admin=false;S.bookings=[];save();go
 function openM(h){$('mbody').innerHTML=h;$('modal').style.display='flex'}
 function closeM(){$('modal').style.display='none'}
 
-/* ===== Beranda / Profil (FR-1) ===== */
+/* ===== Beranda (Split Hero + 3-Col Grid + Availability Strip) ===== */
 function home(){
   const p=S.profile,t=today(),nowH=new Date().getHours();
   const free=c=>HOURS.filter(h=>h>nowH&&cellState(t,c,h)==='free').length;
-  return `<div class="hero-banner" style="background-image:url('assets/tampak-depan.jpeg')">
-    <div class="hero-overlay">
-      <div class="chip"><span class="dot"></span>${COURTS.length} LAPANGAN TERDAFTAR</div>
-      <h1 class="big">MAIN FUTSAL <span class="ul">GAK PAKE RIBET.</span></h1>
-      <p class="sub">Pilih jam, kirim booking, langsung main tanpa antre chat WhatsApp. Cek jadwal kosong ${esc(p.nama)} hari ini.</p>
-      <div class="feats"><span>Jadwal terkini</span><span>Harga transparan</span><span>Dikonfirmasi admin</span></div>
+  return `
+  <section class="hero-split">
+    <div class="hero-text">
+      <div class="eyebrow">${esc(p.nama)} &mdash; Purwakarta</div>
+      <h1 class="hero-title">Main futsal tanpa antre chat.</h1>
+      <p class="hero-desc">Cek jadwal kosong secara langsung, pilih lapangan favorit, lalu konfirmasi booking dalam hitungan detik.</p>
+      <div class="hero-actions">
+        <button onclick="go('booking')">Booking Sekarang</button>
+        <button class="s" onclick="go('jadwal')">Lihat Jadwal</button>
+      </div>
+      <div class="hero-meta">
+        <span><b>${COURTS.length}</b> Lapangan</span>
+        <span><b>${rp(p.harga)}</b> / jam</span>
+        <span><b>${esc(p.buka)}</b></span>
+      </div>
     </div>
-  </div>
-  <div class="two">
-    <div class="card">
-      <h2>LAPANGAN REKOMENDASI</h2>
-      <p class="muted" style="margin-bottom:12px">Pilih lapangan favoritmu dan booking langsung tanpa antre.</p>
-      ${COURTS.map(c=>{const f=free(c);return `<div class="vi" onclick="go('booking',{date:'${t}',court:${c}})">
-        <div class="vimg" style="background-image:url('assets/lapangan-${c}.jpeg')"><b>LAPANGAN ${c}</b></div>
-        <div style="flex:1">
-          <h4>Lapangan ${c}</h4>
+    <div class="hero-media">
+      <img src="assets/tampak-depan.jpeg" alt="Tampak Depan ${esc(p.nama)}">
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <div>
+        <h2>Pilih Lapangan</h2>
+        <p class="muted">Klik kartu lapangan untuk langsung memilih jadwal main hari ini.</p>
+      </div>
+      <a class="sec-link" onclick="go('jadwal')">Semua jadwal &rarr;</a>
+    </div>
+    <div class="court-grid">
+      ${COURTS.map(c=>{const f=free(c);return `
+      <article class="court-card" onclick="go('booking',{date:'${t}',court:${c}})">
+        <div class="court-photo">
+          <img src="assets/lapangan-${c}.jpeg" alt="Lapangan ${c}">
+          <span class="court-badge ${f||!S.av[t]?'ok2':'no2'}">${!S.av[t]?'Memuat...':f?`${f} slot kosong`:'Penuh'}</span>
+        </div>
+        <div class="court-body">
+          <h3>Lapangan ${c}</h3>
           <div class="muted">${esc(p.alamat.split('(')[0])}</div>
-          <div class="ft">
-            <span>Mulai ${rp(p.harga)}/jam</span>
-            <span class="${f||!S.av[t]?'ok2':'no2'}">${!S.av[t]?'...':f?'TERSEDIA':'PENUH'}</span>
+          <div class="court-foot">
+            <span class="price">${rp(p.harga)}<small>/jam</small></span>
+            <span class="go-txt">Pilih &rarr;</span>
           </div>
         </div>
-      </div>`}).join('')}
+      </article>`}).join('')}
     </div>
-    <div class="dark">
-      <div class="chip"><span class="dot" style="background:#f1c40f"></span>JADWAL HARI INI</div>
-      <h3>KETERSEDIAAN HARI INI</h3>
-      <div class="mu">${fmtD(t)} | ${esc(p.buka)}</div>
-      ${COURTS.map(c=>`<div class="cl">Lapangan ${c} <span style="opacity:.75;font-weight:400">(${free(c)} slot kosong)</span><div class="bar">${HOURS.map(h=>`<i class="${cellState(t,c,h)}" title="${hh(h)}"></i>`).join('')}</div></div>`).join('')}
-      <div class="mu">Hijau: kosong, merah: terisi, abu-abu: ditutup. Jam ${hh(HOURS[0])} sampai ${hh(HOURS[HOURS.length-1])}.</div>
-      <button onclick="go('jadwal')">Lihat Jadwal Lengkap</button>
+  </section>
+
+  <section class="avail-strip">
+    <div class="avail-head">
+      <div>
+        <div class="eyebrow" style="color:#a3e635;margin-bottom:4px">Ketersediaan Hari Ini</div>
+        <h3>${fmtD(t)}</h3>
+      </div>
+      <button onclick="go('jadwal')">Buka Tabel Jadwal</button>
     </div>
-  </div>
-  <div style="margin-top:18px">${profil()}</div>`;
-}
-function profil(){
-  const p=S.profile;
-  return `<div class="card"><h2>Profil ${esc(p.nama)}</h2><p>${esc(p.desk)}</p></div>
-  <div class="card"><h3>Alamat</h3><p>${esc(p.alamat)}</p>
-  <a href="https://www.google.com/maps/search/${encodeURIComponent(p.nama+' '+p.alamat)}" target="_blank" rel="noopener"><button class="s sm" style="margin-top:8px">Buka di Google Maps</button></a></div>
-  <div class="card"><h3>Informasi</h3><p class="muted">Jam operasional</p><p>${esc(p.buka)}</p>
-  <p class="muted" style="margin-top:8px">Harga sewa</p><p>${rp(p.harga)} / jam (Lapangan 1, 2, dan 3)</p>
-  <p class="muted" style="margin-top:8px">Kontak WhatsApp</p><p>${esc(p.wa)}</p></div>
-  <div class="card"><h3>Cara Booking</h3><ol style="padding-left:18px;line-height:1.7;font-size:14px"><li>Daftar atau masuk dengan nomor WhatsApp</li><li>Lihat jadwal kosong</li><li>Isi formulir booking</li><li>Bayar DP atau lunas lewat transfer, atau bayar di tempat setelah bermain, lalu lihat kwitansi di menu Pesanan</li></ol></div>`;
+    <div class="avail-rows">
+      ${COURTS.map(c=>`
+      <div class="avail-row">
+        <div class="avail-lbl">Lapangan ${c}<span>${free(c)} kosong</span></div>
+        <div class="bar">${HOURS.map(h=>`<i class="${cellState(t,c,h)}" title="${hh(h)} - ${lbl(cellState(t,c,h))}"></i>`).join('')}</div>
+      </div>`).join('')}
+    </div>
+    <div class="avail-legend">
+      <span><i class="lg-free"></i> Kosong</span>
+      <span><i class="lg-full"></i> Terisi</span>
+      <span><i class="lg-blk"></i> Ditutup</span>
+      <span style="margin-left:auto">Jam ${hh(HOURS[0])} &ndash; ${hh(HOURS[HOURS.length-1])}</span>
+    </div>
+  </section>
+
+  <section class="info-grid">
+    ${profil()}
+  </section>`;
 }
 
-/* ===== Jadwal (FR-2) ===== */
+function profil(){
+  const p=S.profile;
+  return `
+  <div class="card">
+    <h3>Tentang Kami</h3>
+    <p class="muted" style="line-height:1.65">${esc(p.desk)}</p>
+  </div>
+  <div class="card">
+    <h3>Lokasi &amp; Kontak</h3>
+    <p style="font-size:14px;margin-bottom:8px">${esc(p.alamat)}</p>
+    <p class="muted">WhatsApp: <b>${esc(p.wa)}</b></p>
+    <a href="https://www.google.com/maps/search/${encodeURIComponent(p.nama+' '+p.alamat)}" target="_blank" rel="noopener"><button class="s sm" style="margin-top:10px">Buka di Google Maps</button></a>
+  </div>
+  <div class="card">
+    <h3>Cara Booking</h3>
+    <ol class="steps">
+      <li>Masuk atau daftar dengan nomor WhatsApp</li>
+      <li>Pilih tanggal, lapangan, dan jam kosong</li>
+      <li>Kirim booking dan unggah bukti transfer</li>
+      <li>Tunggu verifikasi admin &amp; cetak kwitansi</li>
+    </ol>
+  </div>`;
+}
+
+/* ===== Jadwal ===== */
 function gridHTML(date,clickable){
   let h=`<div class="scroll"><table><tr><th>Jam</th>${COURTS.map(c=>`<th>Lap ${c}</th>`).join('')}</tr>`;
   HOURS.forEach(x=>{h+=`<tr><td>${hh(x)}</td>`+COURTS.map(c=>{const s=cellState(date,c,x);
@@ -128,19 +180,19 @@ function gridHTML(date,clickable){
 }
 function jadwal(){
   return `<div class="card"><h2>Jadwal Ketersediaan</h2><label>Tanggal</label><input type="date" value="${S.jd}" min="${today()}" onchange="S.jd=this.value;render()">
-  <p class="muted" style="margin:8px 0">${fmtD(S.jd)}. Ketuk sel hijau untuk booking.</p>${gridHTML(S.jd,true)}</div>`;
+  <p class="muted" style="margin:8px 0 12px">${fmtD(S.jd)}. Ketuk sel hijau untuk langsung booking.</p>${gridHTML(S.jd,true)}</div>`;
 }
 
-/* ===== Login Pelanggan + Booking (FR-3, FR-4) ===== */
+/* ===== Login & Booking ===== */
 function loginForm(){
   const m=S.authMode,r=S.role,lk=(t,v)=>`<a onclick="S.authMode='${v}';render()" style="color:var(--g);font-weight:700;cursor:pointer">${t}</a>`;
-  return `<div class="card" style="max-width:440px;margin:24px auto"><h2>${m==='daftar'?'Daftar Akun Pelanggan':'Masuk'}</h2>
+  return `<div class="card" style="max-width:440px;margin:28px auto"><h2>${m==='daftar'?'Daftar Akun Pelanggan':'Masuk'}</h2>
   ${m==='login'?`<div class="tabs"><button class="${r==='pelanggan'?'on':''}" onclick="S.role='pelanggan';render()">Pelanggan</button><button class="${r==='admin'?'on':''}" onclick="S.role='admin';render()">Admin</button></div>`:''}
   ${m==='daftar'?'<label>Nama</label><input id="ln" placeholder="Nama lengkap">':''}
   ${m==='daftar'||r==='pelanggan'?'<label>Nomor WhatsApp</label><input id="lw" type="tel" placeholder="08xxxxxxxxxx">':''}
   <label>Password</label><input id="lp" type="password" placeholder="Password">
-  <div id="le"></div><button style="margin-top:12px;width:100%" onclick="doAuth()">${m==='daftar'?'Daftar':'Masuk'}</button>
-  <p class="muted" style="margin-top:12px;text-align:center">${m==='login'?'Belum punya akun? '+lk('Daftar','daftar'):'Sudah punya akun? '+lk('Masuk','login')}</p></div>`;
+  <div id="le"></div><button style="margin-top:14px;width:100%" onclick="doAuth()">${m==='daftar'?'Daftar':'Masuk'}</button>
+  <p class="muted" style="margin-top:14px;text-align:center">${m==='login'?'Belum punya akun? '+lk('Daftar','daftar'):'Sudah punya akun? '+lk('Masuk','login')}</p></div>`;
 }
 async function doAuth(){
   if(S.busy)return;
@@ -157,15 +209,15 @@ async function doAuth(){
 function booking(){
   if(!S.user)return loginForm();
   const p=S.pre,d=p.date||today();
-  return `<div class="card"><h2>Formulir Booking</h2>
+  return `<div class="card" style="max-width:640px;margin:10px auto"><h2>Formulir Booking</h2>
   <label>Nama pelanggan</label><input id="bn" value="${esc(S.user.nama)}">
   <label>Nomor WhatsApp</label><input id="bw" type="tel" value="${esc(S.user.wa)}">
   <div class="row"><div><label>Tanggal bermain</label><input id="bd" type="date" min="${today()}" value="${d}"></div>
   <div><label>Pilihan lapangan</label><select id="bc">${COURTS.map(c=>`<option value="${c}" ${p.court==c?'selected':''}>Lapangan ${c}</option>`).join('')}</select></div></div>
   <div class="row"><div><label>Jam mulai</label><select id="bs">${HOURS.map(h=>`<option value="${h}" ${p.start==h?'selected':''}>${hh(h)}</option>`).join('')}</select></div>
   <div><label>Durasi</label><select id="bl" onchange="est()">${[1,2,3,4].map(x=>`<option value="${x}">${x} jam</option>`).join('')}</select></div></div>
-  <p class="muted" style="margin-top:10px" id="est"></p><div id="be"></div>
-  <button style="margin-top:10px;width:100%" onclick="doBook()">Cek &amp; Simpan Booking</button></div>`;
+  <p class="muted" style="margin-top:12px" id="est"></p><div id="be"></div>
+  <button style="margin-top:12px;width:100%" onclick="doBook()">Cek &amp; Simpan Booking</button></div>`;
 }
 function est(){const e=$('est');if(e)e.textContent='Estimasi biaya: '+rp(+$('bl').value*S.profile.harga)}
 async function doBook(){
@@ -186,14 +238,14 @@ setInterval(est,500);
 function riwayat(){
   if(!S.user)return loginForm();
   const l=S.bookings.slice().sort((a,b)=>b.date.localeCompare(a.date));
-  return `<div class="card"><h2>Pesanan Saya</h2><p class="muted">Transfer ke: ${esc(S.profile.rek)}</p></div>`+
+  return `<div class="card"><h2>Pesanan Saya</h2><p class="muted">Transfer ke: <b>${esc(S.profile.rek)}</b></p></div>`+
   (l.length?l.map(b=>{
     const t=payTag(b);
     const menunggu=b.status!=='Batal'&&b.bayar<total(b)&&b.klaim;
     const labelBtn=b.bayar>0?'Lunasi':'Bayar';
     return `<div class="item"><div class="top"><div><b>${b.id}</b><div class="muted">${fmtD(b.date)}<br>Lap ${b.court}, ${hh(b.start)} - ${hh(b.start+b.dur)} (${b.dur} jam)</div></div><span class="tag t-${menunggu?'DP':t}">${menunggu?'Menunggu Verifikasi':payLbl[t]}</span></div>
-    <p style="margin-top:6px;font-size:14px">Total ${rp(total(b))} | Dibayar ${rp(b.bayar)}</p>
-    <div class="row" style="margin-top:8px;align-items:center">
+    <p style="margin-top:8px;font-size:14px">Total <b>${rp(total(b))}</b> &middot; Dibayar <b>${rp(b.bayar)}</b></p>
+    <div class="row" style="margin-top:10px;align-items:center">
       ${menunggu
         ?`<span class="muted">Konfirmasi ${rp(b.klaim.nominal)} terkirim, menunggu verifikasi admin.</span>`
         :`${b.status==='Batal'||b.bayar>=total(b)?'':`<button class="sm" onclick="payC('${b.id}')">${labelBtn}</button>`}
@@ -204,12 +256,12 @@ function riwayat(){
 function payC(id){
   const b=S.bookings.find(x=>x.id===id),sisa=Math.max(0,total(b)-b.bayar);
   openM(`<h3>Pembayaran ${b.id}</h3><p class="muted">Lap ${b.court}, ${fmtD(b.date)}, ${hh(b.start)} - ${hh(b.start+b.dur)}</p>
-  <div class="card" style="margin:10px 0"><div class="row" style="justify-content:space-between"><span>Total</span><b>${rp(total(b))}</b></div>
+  <div class="card" style="margin:12px 0;padding:12px"><div class="row" style="justify-content:space-between"><span>Total</span><b>${rp(total(b))}</b></div>
   <div class="row" style="justify-content:space-between"><span>Sudah dibayar</span><b>${rp(b.bayar)}</b></div>
   <div class="row" style="justify-content:space-between"><span>Sisa tagihan</span><b style="color:var(--r)">${rp(sisa)}</b></div></div>
   <label>Pilihan pembayaran</label><select id="cj" onchange="cj()"><option value="dp">Bayar uang muka (DP) lewat transfer</option><option value="lunas">Bayar lunas lewat transfer</option></select>
   <div id="cf"></div><div id="ce"></div>
-  <div class="row" style="margin-top:12px"><button onclick="sendPay('${id}')">Konfirmasi</button><button class="s" onclick="closeM()">Tutup</button></div>`);
+  <div class="row" style="margin-top:14px"><button onclick="sendPay('${id}')">Konfirmasi</button><button class="s" onclick="closeM()">Tutup</button></div>`);
   cj(id);
 }
 function cj(id){
@@ -258,7 +310,7 @@ async function sendPay(id){
   }catch(e){$('ce').innerHTML='<div class="msg er">'+esc(e.message)+'</div>'}
 }
 
-/* ===== Kwitansi (FR-8) ===== */
+/* ===== Kwitansi ===== */
 function kwitansi(id){
   const b=S.bookings.find(x=>x.id===id);if(!b)return;const t=payTag(b);
   openM(`<div class="kw"><h3>KWITANSI PEMBAYARAN</h3><p style="text-align:center;font-size:12px;margin-bottom:8px">${esc(S.profile.nama)}</p>
@@ -266,31 +318,54 @@ function kwitansi(id){
   <tr><td>Lapangan</td><td>: ${b.court}, ${hh(b.start)} - ${hh(b.start+b.dur)}</td></tr><tr><td>Total biaya</td><td>: ${rp(total(b))}</td></tr>
   <tr><td>Telah dibayar</td><td>: <b>${rp(b.bayar)}</b></td></tr><tr><td>Sisa</td><td>: ${rp(Math.max(0,total(b)-b.bayar))}</td></tr><tr><td>Status</td><td>: ${payLbl[t]}</td></tr>
   <tr><td>Dicetak</td><td>: ${new Date().toLocaleString('id-ID')}</td></tr></table></div>
-  <div class="row" style="margin-top:10px"><button onclick="print()">Cetak</button><button class="s" onclick="closeM()">Tutup</button></div>`);
+  <div class="row" style="margin-top:12px"><button onclick="print()">Cetak</button><button class="s" onclick="closeM()">Tutup</button></div>`);
 }
 
-/* ===== Admin (FR-5,6,7,9,10) ===== */
+/* ===== Admin ===== */
 function admin(){
   if(!S.admin){S.role='admin';S.authMode='login';return loginForm()}
   const T=[['booking','Data Booking'],['jadwal','Jadwal Lapangan'],['profil','Profil']];
   const t=today(),ak=S.bookings.filter(b=>b.status!=='Batal'),rev=ak.reduce((x,b)=>x+b.bayar,0);
   const st=[['Booking hari ini',ak.filter(b=>b.date===t).length],['Belum lunas',ak.filter(b=>b.bayar<total(b)).length],['Menunggu verifikasi',ak.filter(b=>b.klaim&&b.bayar<total(b)).length],['Pemasukan tercatat',rp(rev)]];
-  return `<h1 class="big" style="font-size:clamp(26px,5vw,40px);letter-spacing:-1.5px;margin:18px 0 12px">DASHBOARD ADMIN</h1>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px">${st.map(x=>`<div class="card" style="margin:0"><div class="muted">${x[0]}</div><div style="font-size:22px;font-weight:800;color:var(--g)">${x[1]}</div></div>`).join('')}</div>
+  return `<div style="margin:12px 0 16px"><div class="eyebrow">Panel Pengelola</div><h1 class="hero-title" style="font-size:clamp(26px,4vw,36px)">Dashboard Admin</h1></div>
+  <div class="stat-grid">${st.map(x=>`<div class="card" style="margin:0"><div class="muted">${x[0]}</div><div class="stat-val">${x[1]}</div></div>`).join('')}</div>
   <div class="tabs">${T.map(t=>`<button class="${S.adminTab===t[0]?'on':''}" onclick="S.adminTab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>`+({booking:aBooking,jadwal:aJadwal,profil:aProfil})[S.adminTab]();
 }
 function aBooking(){
   const q=S.q.toLowerCase();
   const l=S.bookings.filter(b=>!q||(b.nama+b.id+b.wa+b.date).toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date)||a.start-b.start);
   const rev=S.bookings.filter(b=>b.status!=='Batal').reduce((s,b)=>s+b.bayar,0);
-  return `<div class="card"><h2>Data Booking</h2><p class="muted">Total booking: ${S.bookings.length} | Pemasukan tercatat: ${rp(rev)}</p>
-  <input placeholder="Cari nama / kode / WA / tanggal" value="${esc(S.q)}" oninput="S.q=this.value;aList()" style="margin-top:8px"></div><div id="alist">${aItems(l)}</div>`;
+  return `<div class="card"><h2>Data Booking</h2><p class="muted">Total booking: ${S.bookings.length} &middot; Pemasukan tercatat: ${rp(rev)}</p>
+  <input placeholder="Cari nama / kode / WA / tanggal" value="${esc(S.q)}" oninput="S.q=this.value;aList()" style="margin-top:10px"></div><div id="alist">${aItems(l)}</div>`;
 }
 function aList(){const q=S.q.toLowerCase();$('alist').innerHTML=aItems(S.bookings.filter(b=>!q||(b.nama+b.id+b.wa+b.date).toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date)||a.start-b.start))}
+function lihatBukti(id){
+  const b=S.bookings.find(x=>x.id===id);
+  if(!b||!b.klaim||!b.klaim.bukti){
+    alert('Bukti transfer belum tersedia.');
+    return;
+  }
+  openM(`<h3>Bukti Transfer ${b.id}</h3>
+  <p class="muted">${esc(b.nama)} | Konfirmasi ${rp(b.klaim.nominal)}${b.klaim.pengirim?' dari '+esc(b.klaim.pengirim):''}</p>
+  <div style="margin:12px 0;text-align:center">
+    <img src="${b.klaim.bukti}" style="max-width:100%;max-height:70vh;border-radius:8px;border:1px solid var(--b)">
+  </div>
+  <div class="row"><button onclick="payForm('${b.id}')">Catat Bayar</button><button class="s" onclick="closeM()">Tutup</button></div>`);
+}
 function aItems(l){
-  return l.length?l.map(b=>{const t=payTag(b);return `<div class="item"><div class="top"><div><b>${esc(b.nama)}</b> <span class="muted">${b.id}</span><div class="muted">WA ${esc(b.wa)}<br>${fmtD(b.date)}<br>Lap ${b.court}, ${hh(b.start)} - ${hh(b.start+b.dur)}</div></div><span class="tag t-${t}">${payLbl[t]}</span></div>
-  <p style="margin-top:6px;font-size:14px">Total ${rp(total(b))} | Dibayar ${rp(b.bayar)} ${b.klaim&&b.bayar<total(b)?`<span class="tag t-DP">Pelanggan konfirmasi ${rp(b.klaim.nominal)}${b.klaim.pengirim?' dari '+esc(b.klaim.pengirim):''}</span>`:''}</p>
-  ${b.status==='Batal'?'':`<div class="row" style="margin-top:8px"><button class="sm" onclick="payForm('${b.id}')">Catat Bayar</button><button class="sm s" onclick="reForm('${b.id}')">Ubah Jadwal</button><button class="sm s" onclick="kwitansi('${b.id}')" ${b.bayar?'':'disabled style="opacity:.4"'}>Kwitansi</button><button class="sm d" onclick="cancelB('${b.id}')">Batalkan</button></div>`}</div>`}).join(''):'<div class="card muted">Belum ada data booking.</div>';
+  return l.length?l.map(b=>{
+    const t=payTag(b);
+    const adaBukti=b.klaim&&b.klaim.bukti;
+    return `<div class="item"><div class="top"><div><b>${esc(b.nama)}</b> <span class="muted">${b.id}</span><div class="muted">WA ${esc(b.wa)}<br>${fmtD(b.date)}<br>Lap ${b.court}, ${hh(b.start)} - ${hh(b.start+b.dur)}</div></div><span class="tag t-${t}">${payLbl[t]}</span></div>
+    <p style="margin-top:8px;font-size:14px">Total ${rp(total(b))} &middot; Dibayar ${rp(b.bayar)} ${b.klaim&&b.bayar<total(b)?`<span class="tag t-DP">Konfirmasi ${rp(b.klaim.nominal)}${b.klaim.pengirim?' dari '+esc(b.klaim.pengirim):''}</span>`:''}</p>
+    ${b.status==='Batal'?'':`<div class="row" style="margin-top:10px">
+      ${adaBukti?`<button class="sm s" onclick="lihatBukti('${b.id}')">Lihat Bukti</button>`:''}
+      <button class="sm" onclick="payForm('${b.id}')">Catat Bayar</button>
+      <button class="sm s" onclick="reForm('${b.id}')">Ubah Jadwal</button>
+      <button class="sm s" onclick="kwitansi('${b.id}')" ${b.bayar?'':'disabled style="opacity:.4"'}>Kwitansi</button>
+      <button class="sm d" onclick="cancelB('${b.id}')">Batalkan</button>
+    </div>`}</div>`;
+  }).join(''):'<div class="card muted">Belum ada data booking.</div>';
 }
 function payForm(id){
   const b=S.bookings.find(x=>x.id===id);
@@ -327,7 +402,7 @@ async function cancelB(id){
 }
 function aJadwal(){
   return `<div class="card"><h2>Kelola Jadwal Lapangan</h2><label>Tanggal</label><input type="date" value="${S.jd}" onchange="S.jd=this.value;render()">
-  <p class="muted" style="margin:8px 0">Ketuk sel kosong untuk menutup (maintenance/acara), ketuk sel abu-abu untuk membuka lagi.</p>
+  <p class="muted" style="margin:8px 0 12px">Ketuk sel kosong untuk menutup (maintenance/acara), ketuk sel abu-abu untuk membuka lagi.</p>
   <div class="scroll"><table><tr><th>Jam</th>${COURTS.map(c=>`<th>Lap ${c}</th>`).join('')}</tr>${HOURS.map(h=>`<tr><td>${hh(h)}</td>${COURTS.map(c=>{const s=cellState(S.jd,c,h);
     return `<td class="${s}" ${s==='full'||s==='ld'?'':`onclick="tog(${c},${h})"`}>${lbl(s)}</td>`}).join('')}</tr>`).join('')}</table></div></div>`;
 }
@@ -339,7 +414,7 @@ function aProfil(){
   return `<div class="card"><h2>Kelola Profil Blessing Futsal</h2>
   ${[['nama','Nama tempat'],['alamat','Alamat lokasi'],['wa','Nomor WhatsApp'],['buka','Jam operasional'],['rek','Rekening pembayaran'],['desk','Deskripsi']].map(f=>`<label>${f[1]}</label><input id="pf_${f[0]}" value="${esc(p[f[0]])}">`).join('')}
   <label>Harga per jam (Rp)</label><input id="pf_harga" type="number" value="${p.harga}">
-  <button style="margin-top:12px;width:100%" onclick="saveProf()">Simpan Profil</button></div>`;
+  <button style="margin-top:14px;width:100%" onclick="saveProf()">Simpan Profil</button></div>`;
 }
 async function saveProf(){
   const b={harga:+$('pf_harga').value};['nama','alamat','wa','buka','rek','desk'].forEach(k=>b[k]=$('pf_'+k).value);
