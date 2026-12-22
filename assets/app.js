@@ -183,15 +183,24 @@ async function doBook(){
 setInterval(est,500);
 
 /* ===== Pesanan & Pembayaran Pelanggan ===== */
+/* ===== Pesanan & Pembayaran Pelanggan ===== */
 function riwayat(){
   if(!S.user)return loginForm();
   const l=S.bookings.slice().sort((a,b)=>b.date.localeCompare(a.date));
   return `<div class="card"><h2>Pesanan Saya</h2><p class="muted">Transfer ke: ${esc(S.profile.rek)}</p></div>`+
-  (l.length?l.map(b=>{const t=payTag(b);return `<div class="item"><div class="top"><div><b>${b.id}</b><div class="muted">${fmtD(b.date)}<br>Lap ${b.court}, ${hh(b.start)} - ${hh(b.start+b.dur)} (${b.dur} jam)</div></div><span class="tag t-${t}">${payLbl[t]}</span></div>
-  <p style="margin-top:6px;font-size:14px">Total ${rp(total(b))} | Dibayar ${rp(b.bayar)}</p>
-  <div class="row" style="margin-top:8px">${b.status==='Batal'||b.bayar>=total(b)?'':`<button class="sm" onclick="payC('${b.id}')">Bayar</button>`}
-  ${b.status!=='Batal'&&b.bayar<total(b)&&b.klaim?`<span class="muted">Konfirmasi ${rp(b.klaim.nominal)} terkirim, menunggu verifikasi admin</span>`:''}
-  ${b.bayar>0?`<button class="sm s" onclick="kwitansi('${b.id}')">Lihat Kwitansi</button>`:''}</div></div>`}).join(''):'<div class="card muted">Belum ada pesanan.</div>');
+  (l.length?l.map(b=>{
+    const t=payTag(b);
+    const menunggu=b.status!=='Batal'&&b.bayar<total(b)&&b.klaim;
+    const labelBtn=b.bayar>0?'Lunasi':'Bayar';
+    return `<div class="item"><div class="top"><div><b>${b.id}</b><div class="muted">${fmtD(b.date)}<br>Lap ${b.court}, ${hh(b.start)} - ${hh(b.start+b.dur)} (${b.dur} jam)</div></div><span class="tag t-${menunggu?'DP':t}">${menunggu?'Menunggu Verifikasi':payLbl[t]}</span></div>
+    <p style="margin-top:6px;font-size:14px">Total ${rp(total(b))} | Dibayar ${rp(b.bayar)}</p>
+    <div class="row" style="margin-top:8px;align-items:center">
+      ${b.status==='Batal'||b.bayar>=total(b)?'':menunggu
+        ?`<span class="muted">Konfirmasi ${rp(b.klaim.nominal)} terkirim, menunggu verifikasi admin.</span>`
+        :`<button class="sm" onclick="payC('${b.id}')">${labelBtn}</button>`}
+      ${b.bayar>0?`<button class="sm s" onclick="kwitansi('${b.id}')">Lihat Kwitansi</button>`:''}
+    </div></div>`;
+  }).join(''):'<div class="card muted">Belum ada pesanan.</div>');
 }
 function payC(id){
   const b=S.bookings.find(x=>x.id===id),sisa=Math.max(0,total(b)-b.bayar);
