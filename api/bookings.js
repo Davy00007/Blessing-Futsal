@@ -15,10 +15,12 @@ export default wrap(async (req, res) => {
   if (req.method === 'GET') {
     const bookings = p.role === 'admin'
       ? await sql`select id, nama, wa, to_char(tgl,'YYYY-MM-DD') as "date", court, mulai as "start", dur, status, bayar, harga, klaim,
-                         (select count(*)::int from proofs p where p.booking_id = bookings.id) as bukti
+                         (select count(*)::int from proofs p where p.booking_id = bookings.id) as bukti,
+                         (select p.data from proofs p where p.booking_id = bookings.id order by p.id desc limit 1) as bukti_data
                   from bookings order by tgl desc, mulai limit 500`
       : await sql`select id, nama, wa, to_char(tgl,'YYYY-MM-DD') as "date", court, mulai as "start", dur, status, bayar, harga, klaim,
-                         (select count(*)::int from proofs p where p.booking_id = bookings.id) as bukti
+                         (select count(*)::int from proofs p where p.booking_id = bookings.id) as bukti,
+                         (select p.data from proofs p where p.booking_id = bookings.id order by p.id desc limit 1) as bukti_data
                   from bookings where user_wa = ${p.sub} order by tgl desc, mulai limit 200`;
     return res.json({ bookings });
   }
