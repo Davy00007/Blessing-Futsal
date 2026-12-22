@@ -25,7 +25,7 @@ body {
     sans-serif;
   background: var(--bg);
   color: var(--t);
-  padding-bottom: 72px;
+  padding-bottom: 20px;
 }
 header {
   background: #fff;
@@ -63,7 +63,8 @@ header {
   color: #fff;
   display: grid;
   place-items: center;
-  font-size: 20px;
+  font-size: 16px;
+  font-weight: 800;
 }
 .tn {
   display: flex;
@@ -145,6 +146,51 @@ header {
   font-weight: 600;
   margin-bottom: 22px;
 }
+.feats span:not(:last-child)::after {
+  content: "•";
+  margin-left: 18px;
+  color: var(--b);
+}
+
+/* ===== Hero Banner dengan Foto Tampak Depan ===== */
+.hero-banner {
+  background-size: cover;
+  background-position: center;
+  border-radius: 16px;
+  overflow: hidden;
+  margin: 14px 0 20px;
+}
+.hero-overlay {
+  background: linear-gradient(
+    135deg,
+    rgba(6, 40, 21, 0.88),
+    rgba(11, 91, 48, 0.68)
+  );
+  padding: 28px 24px;
+  color: #fff;
+}
+.hero-overlay .chip {
+  margin-top: 0;
+  color: #1c2a22;
+}
+.hero-overlay .big {
+  color: #fff;
+}
+.hero-overlay .ul {
+  color: #a3e635;
+  background: linear-gradient(transparent 86%, #a3e635 86%);
+}
+.hero-overlay .sub {
+  color: rgba(255, 255, 255, 0.88);
+}
+.hero-overlay .feats {
+  margin-bottom: 0;
+  color: #fff;
+}
+.hero-overlay .feats span:not(:last-child)::after {
+  color: rgba(255, 255, 255, 0.5);
+}
+
 .two {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
@@ -168,27 +214,17 @@ header {
   border-radius: 8px;
   flex: none;
   position: relative;
-  background:
-    linear-gradient(
-      90deg,
-      transparent 49%,
-      rgba(255, 255, 255, 0.7) 49% 51%,
-      transparent 51%
-    ),
-    radial-gradient(
-      circle at 50% 50%,
-      transparent 17%,
-      rgba(255, 255, 255, 0.7) 17% 19%,
-      transparent 19%
-    ),
-    #1f9d55;
-  border: 3px solid #157a40;
+  background-color: #1f9d55;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--b);
+  overflow: hidden;
 }
 .vimg b {
   position: absolute;
   left: 0;
   bottom: 0;
-  background: #0a2e1a;
+  background: rgba(10, 46, 26, 0.9);
   color: #fff;
   font-size: 10px;
   padding: 3px 8px;
@@ -278,9 +314,6 @@ header {
 nav {
   display: none !important;
 }
-body {
-  padding-bottom: 20px;
-}
 @media (max-width: 800px) {
   header {
     flex-wrap: wrap;
@@ -315,6 +348,9 @@ body {
     padding: 8px 13px;
     font-size: 13px;
     flex: none;
+  }
+  .hero-overlay {
+    padding: 22px 16px;
   }
 }
 .wrap {
@@ -383,49 +419,6 @@ button.sm {
 .row > * {
   flex: 1;
   min-width: 120px;
-}
-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: #fff;
-  border-top: 1px solid var(--b);
-  display: flex;
-  z-index: 6;
-}
-nav a {
-  flex: 1;
-  text-align: center;
-  padding: 9px 2px;
-  font-size: 11px;
-  color: var(--m);
-  text-decoration: none;
-  cursor: pointer;
-}
-nav a b {
-  display: block;
-  font-size: 18px;
-}
-nav a.on {
-  color: var(--g);
-  font-weight: 700;
-}
-.hero {
-  background: linear-gradient(135deg, var(--g), var(--gd));
-  color: #fff;
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 12px;
-}
-.hero p {
-  opacity: 0.9;
-  margin: 6px 0 12px;
-  font-size: 14px;
-}
-.hero button {
-  background: #fff;
-  color: var(--g);
 }
 .scroll {
   overflow-x: auto;
@@ -572,7 +565,6 @@ th {
     display: none;
   }
 }
-
 .ld {
   color: var(--m);
   background: #eef3f0;
